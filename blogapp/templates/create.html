@@ -1,0 +1,19 @@
+
+{% extends 'base.html' %}
+{% block title %}Create Post{% endblock %}
+{% block content %}
+<h2>Create New Post</h2>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="text" name="title" placeholder="Title" required><br>
+    <textarea name="content" rows="5" placeholder="Write your blog..." required></textarea><br>
+    <select name="category">
+        <option value="Education">Education</option>
+        <option value="Travel">Travel</option>
+        <option value="Personal">Personal</option>
+        <option value="Books">Books</option>
+    </select><br>
+    <input type="file" name="image"><br>
+    <button type="submit">Post</button>
+</form>
+{% endblock %}

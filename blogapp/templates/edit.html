@@ -1,0 +1,20 @@
+
+{% extends 'base.html' %}
+{% block title %}Edit Post{% endblock %}
+{% block content %}
+<h2>Edit Post</h2>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="text" name="title" value="{{ post.title }}" required><br>
+    <textarea name="content" rows="5" required>{{ post.content }}</textarea><br>
+    <select name="category">
+        <option value="Education" {% if post.category == "Education" %}selected{% endif %}>Education</option>
+        <option value="Travel" {% if post.category == "Travel" %}selected{% endif %}>Travel</option>
+        <option value="Personal" {% if post.category == "Personal" %}selected{% endif %}>Personal</option>
+        <option value="Books" {% if post.category == "Books" %}selected{% endif %}>Books</option>
+    </select><br>
+    {% if post.image %}<img src="/media/{{ post.image }}" width="200"><br>{% endif %}
+    <input type="file" name="image"><br>
+    <button type="submit">Update</button>
+</form>
+{% endblock %}

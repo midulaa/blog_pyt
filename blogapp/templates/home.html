@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container">
+  <h2 style="text-align:center; color:#800080;">Welcome, {{ user.username }}!</h2>
+
+  <!-- Search Form -->
+  <form method="GET" action="{% url 'home' %}" class="search-form">
+    <input type="text" name="q" placeholder="Search posts..." value="{{ query }}">
+    <button type="submit">Search</button>
+  </form>
+
+  <!-- Category Filter -->
+  <div style="text-align:center; margin-top:20px;">
+    <a href="{% url 'home' %}" class="category-link {% if not selected_category %}active{% endif %}">All</a>
+    <a href="?category=Education" class="category-link {% if selected_category == 'Education' %}active{% endif %}">Education</a>
+    <a href="?category=Travel" class="category-link {% if selected_category == 'Travel' %}active{% endif %}">Travel</a>
+    <a href="?category=Personal" class="category-link {% if selected_category == 'Personal' %}active{% endif %}">Personal</a>
+    <a href="?category=Books" class="category-link {% if selected_category == 'Books' %}active{% endif %}">Books</a>
+  </div>
+
+  <hr>
+
+  {% for post in posts %}
+  <div class="card">
+    <h3>{{ post.title }}</h3>
+    <p class="post-meta">By <strong>{{ post.author }}</strong> | {{ post.created_at|date:"F d, Y - h:i A" }} | Category: <em>{{ post.category }}</em></p>
+
+    {% if post.image %}
+      <img src="{{ MEDIA_URL }}{{ post.image }}" alt="Post Image" style="max-height:300px; width:auto; display:block; margin:10px auto;">
+    {% endif %}
+
+    <p>{{ post.content|linebreaks }}</p>
+
+    <!-- Like Button -->
+    <form action="{% url 'like_post' post.id %}" method="POST" style="display:inline-block;">
+      {% csrf_token %}
+      <button type="submit" class="like-button">❤️ Like ({{ post.total_likes }})</button>
+    </form>
+
+    <!-- Author Controls -->
+    {% if user.username == post.author or user.is_superuser %}
+      <a href="{% url 'edit_post' post.id %}" class="btn btn-sm">Edit</a>
+      <a href="{% url 'delete_post' post.id %}" class="btn btn-sm" onclick="return confirm('Delete this post?')">Delete</a>
+    {% endif %}
+
+    <!-- Comments -->
+    <div class="comment-form">
+      <form action="{% url 'add_comment' post.id %}" method="POST">
+        {% csrf_token %}
+        <textarea name="comment" placeholder="Write a comment..." required></textarea>
+        <button type="submit">Comment</button>
+      </form>
+    </div>
+
+    <ul class="comment-list">
+      {% for comment in post.comments.all %}
+        <li><strong>{{ comment.user.username }}</strong>: {{ comment.content }}</li>
+      {% empty %}
+        <li>No comments yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% empty %}
+    <p style="text-align:center;">No posts found.</p>
+  {% endfor %}
+
+</div>
+{% endblock %}
